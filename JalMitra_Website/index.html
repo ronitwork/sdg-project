@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JalMitra – Solar-Powered Smart Irrigation for Small Farms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eaf1f2;--surface:#fff;--ink:#0e3b43;--muted:#4a6a70;--line:#c6d6d9;
+  --water:#1a8fa8;--soil:#8a5a35;--leaf:#4f8a2f;--warn:#b4432e;--sun:#c98a0b;
+  --hero:#0e3b43;--hero-ink:#eaf6f8;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1a1d;--surface:#112a2f;--ink:#e3f0f2;--muted:#9bb8be;--line:#23454c;
+  --water:#4fc3dc;--soil:#d39a6a;--leaf:#8fc76a;--warn:#ee8a73;--sun:#e8b445;
+  --hero:#071214;--hero-ink:#e3f0f2;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1a1d;--surface:#112a2f;--ink:#e3f0f2;--muted:#9bb8be;--line:#23454c;
+  --water:#4fc3dc;--soil:#d39a6a;--leaf:#8fc76a;--warn:#ee8a73;--sun:#e8b445;
+  --hero:#071214;--hero-ink:#e3f0f2;color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Public Sans",system-ui,Arial,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0 0 1em;max-width:68ch}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--water);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+section{padding:64px 0}
+.lead{color:var(--muted);font-size:1.1rem}
+
+/* hero */
+.hero{background:var(--hero);color:var(--hero-ink);padding:56px 0 64px}
+.hero .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,7vw,4.6rem);font-weight:800}
+.hero p{color:color-mix(in srgb,var(--hero-ink) 80%,transparent)}
+.tag{display:inline-block;font-weight:600;font-size:.9rem;padding:4px 12px;border:1px solid color-mix(in srgb,var(--hero-ink) 35%,transparent);border-radius:99px;margin-bottom:18px}
+.demo{background:color-mix(in srgb,var(--hero-ink) 8%,transparent);border:1px solid color-mix(in srgb,var(--hero-ink) 22%,transparent);border-radius:18px;padding:22px}
+.demo h2{font-size:1.15rem;margin-bottom:.2em}
+.demo small{display:block;opacity:.75;margin-bottom:14px}
+.field{position:relative;height:150px;border-radius:12px;overflow:hidden;background:#3a2616;margin-bottom:16px}
+.soil{position:absolute;inset:auto 0 0 0;height:50%;transition:background .3s}
+.wet{position:absolute;inset:auto 0 0 0;transition:height .25s,background .25s;background:linear-gradient(#2a6f80,#183f4a);opacity:.9}
+.plant{position:absolute;left:50%;bottom:50%;transform:translateX(-50%);font-size:2.2rem;transition:filter .3s,transform .3s}
+.valve{position:absolute;top:12px;left:14px;font-weight:600;font-size:.85rem;padding:3px 10px;border-radius:99px;background:#0008}
+.drops{position:absolute;left:50%;top:0;width:0;height:60%;display:none}
+.drops i{position:absolute;left:-3px;width:6px;height:10px;border-radius:50%;background:#7fdcf0;animation:fall 1s linear infinite}
+.drops i:nth-child(2){animation-delay:.33s}.drops i:nth-child(3){animation-delay:.66s}
+.on .drops{display:block}
+@keyframes fall{from{top:20%;opacity:1}to{top:100%;opacity:0}}
+.demo label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--water);margin:0 0 14px}
+.sms{background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:.95rem;min-height:3.4em}
+.sms b{color:var(--water)}
+@media (prefers-reduced-motion:reduce){.drops i{animation:none}html{scroll-behavior:auto}}
+
+/* generic grids */
+.cols{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.stat{font:800 2.6rem/1 "Bricolage Grotesque",sans-serif;color:var(--water);margin-bottom:6px}
+.top{border-color:var(--water);border-width:2px}
+.badge{display:inline-block;font:700 .8rem "Public Sans",sans-serif;background:var(--water);color:#06252b;padding:2px 10px;border-radius:99px;margin-bottom:10px}
+.sdg{border-left:6px solid var(--water)}
+.sdg.s2{border-left-color:var(--sun)}.sdg.s13{border-left-color:var(--leaf)}
+
+/* impact */
+.pos{border-top:6px solid var(--leaf)}.neg{border-top:6px solid var(--warn)}.unx{border-top:6px solid var(--sun)}
+.card ul{margin:0;padding-left:1.1em}.card li{margin-bottom:.8em}
+
+/* fix list */
+.fixes{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.fixes li{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.fixes .ic{font-size:1.7rem;grid-row:span 2}
+.fixes strong{font-family:"Bricolage Grotesque",sans-serif;font-size:1.1rem}
+.fixes span{color:var(--muted)}
+
+/* steps */
+.steps{counter-reset:s;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));list-style:none;padding:0;margin:0 0 24px}
+.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--water);color:#06252b;font-weight:800;margin-bottom:10px}
+
+.verdict{background:var(--hero);color:var(--hero-ink);border-radius:20px;padding:36px}
+.verdict p{font:600 clamp(1.15rem,2.6vw,1.55rem)/1.4 "Bricolage Grotesque",sans-serif;max-width:none;margin:0}
+
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;background:var(--surface);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:color-mix(in srgb,var(--water) 14%,var(--surface));font-family:"Bricolage Grotesque",sans-serif}
+footer{padding:36px 0 48px;color:var(--muted);font-size:.95rem;border-top:1px solid var(--line)}
+@media (max-width:780px){.hero .grid{grid-template-columns:1fr}section{padding:48px 0}}
+/* ===== HEAVY LAYER ===== */
+:root{--r:22px;--glow:color-mix(in srgb,var(--water) 45%,transparent);--shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 14px 30px -14px color-mix(in srgb,var(--ink) 30%,transparent),0 34px 60px -34px color-mix(in srgb,var(--water) 40%,transparent)}
+html{scrollbar-color:var(--water) var(--bg)}
+::selection{background:var(--water);color:#04222a}
+body{background:radial-gradient(1100px 600px at 85% -10%,color-mix(in srgb,var(--water) 20%,transparent),transparent 60%),radial-gradient(900px 600px at -10% 45%,color-mix(in srgb,var(--leaf) 15%,transparent),transparent 60%),radial-gradient(800px 500px at 100% 92%,color-mix(in srgb,var(--sun) 14%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.06;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@supports (animation-timeline:scroll()){body::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);left:0;width:100%;height:4px;z-index:50;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--water),var(--leaf),var(--sun));animation:prog linear both;animation-timeline:scroll(root)}}
+@keyframes prog{to{transform:scaleX(1)}}
+section{padding:92px 0}
+h2{font-size:clamp(2rem,5vw,3.3rem);font-weight:800;letter-spacing:-.035em}
+h2::after{content:"";display:block;width:84px;height:7px;border-radius:9px;margin-top:16px;background:linear-gradient(90deg,var(--water),var(--leaf),var(--sun))}
+.demo h2::after{display:none}
+.lead{font-size:1.2rem}
+
+/* hero */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:88px 0 160px;background:radial-gradient(700px 420px at 80% 15%,color-mix(in srgb,var(--water) 55%,transparent),transparent 65%),radial-gradient(600px 420px at 8% 95%,color-mix(in srgb,var(--leaf) 38%,transparent),transparent 65%),linear-gradient(160deg,var(--hero),color-mix(in srgb,var(--hero) 65%,#000))}
+.hero::before{content:"";position:absolute;z-index:-1;top:-140px;right:-90px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#ffe08a 0,color-mix(in srgb,var(--sun) 65%,transparent) 32%,transparent 70%);filter:blur(8px);animation:sun 10s ease-in-out infinite alternate}
+@keyframes sun{to{transform:translate(-40px,30px) scale(1.12)}}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:100px;z-index:0;pointer-events:none;background:var(--bg);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cpath d='M0 45C240 90 480 0 720 45S1200 90 1440 45V90H0Z'/%3E%3C/svg%3E") 0 100%/1440px 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cpath d='M0 45C240 90 480 0 720 45S1200 90 1440 45V90H0Z'/%3E%3C/svg%3E") 0 100%/1440px 100% repeat-x;animation:drift 20s linear infinite}
+@keyframes drift{to{-webkit-mask-position:-1440px 100%;mask-position:-1440px 100%}}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(3.6rem,12vw,8rem);letter-spacing:-.05em;line-height:.95;background:linear-gradient(120deg,#fff 10%,#9fe6f5 50%,#ffe08a 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 30px #0007)}
+.hero .lead{font-size:1.3rem}
+.tag{display:inline-flex;align-items:center;gap:10px;background:#ffffff14;border-color:#ffffff40;backdrop-filter:blur(10px);padding:6px 16px}
+.tag::before{content:"";width:9px;height:9px;border-radius:50%;background:#7fdcf0;box-shadow:0 0 0 0 #7fdcf0;animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 12px #7fdcf000}100%{box-shadow:0 0 0 0 #7fdcf000}}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+.hero .grid>div:first-child>*{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.hero .grid>div:first-child>:nth-child(2){animation-delay:.1s}
+.hero .grid>div:first-child>:nth-child(3){animation-delay:.2s}
+.hero .grid>div:first-child>:nth-child(4){animation-delay:.3s}
+
+/* demo */
+.demo{border-radius:28px;padding:26px;border-color:#ffffff47;backdrop-filter:blur(18px) saturate(140%);background:linear-gradient(145deg,#ffffff2b,#ffffff0a);box-shadow:0 40px 80px -24px #000a,inset 0 1px 0 #ffffff59;transform:perspective(1200px) rotateY(-7deg) rotateX(2deg);transition:transform .6s cubic-bezier(.2,.7,.2,1);animation:rise 1s .4s cubic-bezier(.2,.7,.2,1) both}
+.demo:hover,.demo:focus-within{transform:none}
+.field{height:200px;border-radius:18px;background:linear-gradient(#2c7a93,#8fd0e0 50%,#3a2616 50%);box-shadow:inset 0 0 0 1px #ffffff40,inset 0 -40px 50px -30px #000a}
+.plant{font-size:2.8rem;filter:drop-shadow(0 6px 6px #0006)}
+.on .plant{animation:sway 1.8s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes sway{50%{transform:translateX(-50%) rotate(5deg)}}
+.valve{display:flex;align-items:center;gap:8px;backdrop-filter:blur(6px);color:#fff;border:1px solid #fff4}
+.valve::before{content:"";width:10px;height:10px;border-radius:50%;background:#e0654d;box-shadow:0 0 10px #e0654d}
+.on .valve{background:#1a8fa8d9}
+.on .valve::before{background:#7fdcf0;box-shadow:0 0 14px #7fdcf0}
+.drops i{width:7px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:0 0 8px #7fdcf0}
+input[type=range]{-webkit-appearance:none;appearance:none;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--warn) 0,var(--sun) 34%,var(--water) 36%,#7fdcf0 100%);margin:6px 0 20px;box-shadow:inset 0 2px 4px #0006}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:5px solid var(--water);box-shadow:0 6px 16px #0007,0 0 0 7px var(--glow);cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:5px solid var(--water);box-shadow:0 6px 16px #0007,0 0 0 7px var(--glow);cursor:grab}
+.sms{border-radius:20px 20px 20px 4px;padding:16px 18px;border-left:6px solid var(--water);box-shadow:0 14px 30px -12px #000a}
+
+/* cards */
+.card{position:relative;overflow:hidden;border-radius:var(--r);background:linear-gradient(160deg,color-mix(in srgb,var(--surface) 94%,var(--water)),var(--surface));box-shadow:var(--shadow);transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px 220px at 20% -10%,var(--glow),transparent 70%)}
+@media (hover:hover){.card:hover{transform:translateY(-8px) rotate(-.4deg)}.card:hover::before{opacity:.6}}
+.card>*{position:relative}
+.stat{font-size:4.4rem;letter-spacing:-.05em;background:linear-gradient(120deg,var(--water),var(--leaf));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sdg::after{position:absolute;right:16px;bottom:-40px;font:800 10rem/1 "Bricolage Grotesque",sans-serif;opacity:.08;pointer-events:none}
+.sdg.top::after{content:"6"}.sdg.s2::after{content:"2"}.sdg.s13::after{content:"13"}
+.sdg.top{box-shadow:var(--shadow),0 0 0 6px var(--glow)}
+.badge{box-shadow:0 6px 14px -6px var(--water)}
+.pos{background:linear-gradient(180deg,color-mix(in srgb,var(--leaf) 16%,var(--surface)),var(--surface) 65%)}
+.neg{background:linear-gradient(180deg,color-mix(in srgb,var(--warn) 14%,var(--surface)),var(--surface) 65%)}
+.unx{background:linear-gradient(180deg,color-mix(in srgb,var(--sun) 16%,var(--surface)),var(--surface) 65%)}
+
+/* fixes */
+.fixes{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.fixes li{border-radius:22px;padding:22px;column-gap:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--surface) 92%,var(--leaf)),var(--surface));box-shadow:var(--shadow);transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s}
+@media (hover:hover){.fixes li:hover{transform:translateX(8px);border-color:var(--water)}.fixes li:hover .ic{transform:rotate(-10deg) scale(1.12)}}
+.fixes .ic{display:grid;place-items:center;width:66px;height:66px;border-radius:20px;font-size:1.9rem;transition:transform .4s;background:linear-gradient(135deg,color-mix(in srgb,var(--water) 35%,var(--surface)),color-mix(in srgb,var(--leaf) 35%,var(--surface)));box-shadow:inset 0 0 0 1px var(--line),0 12px 22px -12px var(--water)}
+
+/* steps */
+.steps{gap:18px}
+.steps li{position:relative;border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.steps li::before{width:46px;height:46px;font-size:1.2rem;color:#04222a;background:linear-gradient(135deg,#7fdcf0,var(--water));box-shadow:0 0 0 7px var(--glow)}
+.steps li:not(:last-child)::after{content:"";position:absolute;top:44px;left:100%;width:18px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--water),transparent)}
+
+/* verdict */
+.verdict{position:relative;overflow:hidden;border-radius:32px;padding:60px clamp(24px,6vw,76px);background:radial-gradient(520px 320px at 100% 0,color-mix(in srgb,var(--water) 55%,transparent),transparent 70%),radial-gradient(420px 320px at 0 100%,color-mix(in srgb,var(--leaf) 45%,transparent),transparent 70%),var(--hero);box-shadow:var(--shadow)}
+.verdict::before{content:"\201C";position:absolute;top:-40px;left:20px;font:800 16rem/1 "Bricolage Grotesque",serif;opacity:.12}
+.verdict>*{position:relative}
+
+/* table */
+.scroll{border-radius:24px;box-shadow:var(--shadow);border:1px solid var(--line)}
+table{border-radius:0}
+th{background:linear-gradient(90deg,color-mix(in srgb,var(--water) 22%,var(--surface)),color-mix(in srgb,var(--leaf) 18%,var(--surface)));padding:18px 16px}
+tbody tr{transition:background .25s}
+tbody tr:hover{background:color-mix(in srgb,var(--water) 10%,var(--surface))}
+tbody tr:last-child td{border-bottom:0}
+td:first-child{font-family:"Bricolage Grotesque",sans-serif}
+
+main{background:linear-gradient(var(--bg) 0,transparent 520px)}
+footer{position:relative;border-top:0;padding-top:44px}
+footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--water),var(--leaf),var(--sun))}
+
+@media (max-width:780px){section{padding:60px 0}.hero{padding:60px 0 120px}.demo{transform:none}.steps li:not(:last-child)::after{display:none}.sdg::after{font-size:7rem}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#progress{padding-bottom:40px}
+.board{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:24px 0 14px}
+.mod{position:relative;display:grid;gap:4px;padding:18px 18px 18px 24px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.mod::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;border-radius:0 6px 6px 0;background:var(--leaf)}
+.mod b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.05rem}
+.mod span{color:var(--muted);font-size:.95rem}
+.mod em{font-style:normal;font-weight:600;font-size:.88rem;color:var(--leaf)}
+.mod.plan::before{background:var(--sun)}.mod.plan em{color:var(--sun)}
+.mod.todo::before{background:var(--warn)}.mod.todo em{color:var(--warn)}
+.count{font-weight:600}
+.tl{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:28px 0 40px}
+.tl div{border-top:5px solid var(--water);padding-top:12px}
+.tl div.now{border-top-color:var(--leaf)}.tl div.next{border-top-color:var(--sun)}
+.tl b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.1rem}
+.capsim{padding:26px;border-radius:24px}
+.capsim label{display:flex;justify-content:space-between;font-weight:600}
+.capsim .chk{justify-content:flex-start;gap:10px;margin-bottom:16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns button{font:600 1rem "Public Sans",sans-serif;padding:12px 22px;border-radius:99px;border:0;cursor:pointer;background:linear-gradient(135deg,#7fdcf0,var(--water));color:#04222a;box-shadow:0 10px 20px -10px var(--water)}
+.btns button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.meters{display:grid;gap:14px;margin:20px 0 14px}
+.meters span{display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px}
+.bar{height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--water),#7fdcf0);transition:width .3s}
+.bar i.u{background:linear-gradient(90deg,var(--sun),var(--warn))}
+.log{max-height:170px;overflow:auto;font-size:.92rem;border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
+.log div{padding:3px 0}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap grid">
+    <div>
+      <span class="tag">Team AgriSync · SDG–Technology Mapping Canvas</span>
+      <h1>JalMitra</h1>
+      <p class="lead" style="color:inherit;opacity:.9">Solar-powered smart irrigation for small farms. It checks the soil first, then waters only when the crop needs it.</p>
+      <p>Built on IoT soil-moisture sensors and automated drip irrigation, redesigned to be cheap, offline, repairable and fair to the whole village’s groundwater.</p>
+    </div>
+    <div class="demo" id="demo">
+      <h2>Try it: be the sensor</h2>
+      <small>Drag the slider to change soil moisture. The valve opens when it falls below 35%.</small>
+      <div class="field" id="field">
+        <div class="wet" id="wet"></div>
+        <div class="plant" id="plant">🌱</div>
+        <div class="drops"><i></i><i></i><i></i></div>
+        <div class="valve" id="valve">Valve closed</div>
+      </div>
+      <label for="m"><span>Soil moisture</span><span id="mv">60%</span></label>
+      <input type="range" id="m" min="0" max="100" value="60">
+      <div class="sms" id="sms" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="progress">
+  <div class="wrap">
+    <h2>Milestone II progress</h2>
+    <p class="lead">What has been built since the Milestone I canvas, and what is still to do.</p>
+    <div class="board">
+      <div class="mod"><b>Website prototype</b><span>Responsive site with light and dark mode</span><em>Built</em></div>
+      <div class="mod"><b>Moisture-to-valve logic</b><span>Reading compared with a 35% threshold</span><em>Built as a simulation</em></div>
+      <div class="mod"><b>Farmer SMS alert</b><span>Message changes with the soil reading</span><em>Built as a simulation</em></div>
+      <div class="mod"><b>Village water cap</b><span>Daily limit per plot, simulated below</span><em>Built as a simulation</em></div>
+      <div class="mod todo"><b>Soil sensor and controller</b><span>Real capacitive sensor and microcontroller</span><em>Not started</em></div>
+      <div class="mod plan"><b>SMS or LoRa link</b><span>Real alerts without internet</span><em>Planned</em></div>
+      <div class="mod plan"><b>Local-language voice</b><span>Hindi alerts by voice or SMS</span><em>Planned</em></div>
+    </div>
+    <p class="count">4 of 7 modules are built so far, all as software simulations. The 3 remaining modules need hardware.</p>
+    <div class="tl">
+      <div><b>Milestone I</b>SDG–Technology canvas: problem, SDG mapping, impacts and the JalMitra idea.</div>
+      <div class="now"><b>Milestone II (now)</b>Working web prototype, watering simulation, SMS alert and the water cap simulator.</div>
+      <div class="next"><b>Next</b>Real sensor and controller, then a test of SMS or LoRa alerts.</div>
+    </div>
+    <div class="card capsim">
+      <h3>Village water cap simulator</h3>
+      <p>New in Milestone II. It runs one hot day on one plot. Each time the soil gets dry the valve opens and adds 10 L, until the village’s daily cap is used up.</p>
+      <label for="cap"><span>Daily cap per plot</span><b id="capv">60 L</b></label>
+      <input type="range" id="cap" min="20" max="150" step="10" value="60">
+      <label class="chk"><input type="checkbox" id="enf" checked> Enforce the village cap</label>
+      <div class="btns"><button id="run" type="button">Simulate 24 hours</button><button id="rst" type="button" class="ghost">Reset</button></div>
+      <div class="meters">
+        <div><span>Soil moisture <b id="mt">55%</b></span><div class="bar"><i id="mb"></i></div></div>
+        <div><span>Water used <b id="ut">0 L</b></span><div class="bar"><i id="ub" class="u"></i></div></div>
+        <small id="hr">Hour 0 of 24</small>
+      </div>
+      <div class="log" id="lg" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="wrap">
+    <h2>Most irrigation guesses. Crops pay for it.</h2>
+    <div class="cols">
+      <div class="card">
+        <div class="stat">~70%</div>
+        <p>of the world’s freshwater withdrawals go to agriculture. Watering by fixed schedule or by guesswork drains groundwater, raises pumping costs and hurts crop quality.</p>
+      </div>
+      <div class="card">
+        <h3>Who uses it</h3>
+        <p>Small and marginal farmers, farmer cooperatives, greenhouse and orchard owners, and agricultural extension workers.</p>
+      </div>
+      <div class="card">
+        <h3>Who is affected</h3>
+        <p>Village communities sharing the same groundwater, consumers who rely on a stable food supply, and the local environment: rivers, aquifers and soil.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sdg" style="padding-top:0">
+  <div class="wrap">
+    <h2>Which Sustainable Development Goals does it serve?</h2>
+    <div class="cols">
+      <div class="card sdg top">
+        <span class="badge">Strongest connection</span>
+        <h3>SDG 6 · Clean Water and Sanitation</h3>
+        <p><b>Target 6.4.</b> Sensor-based watering raises water-use efficiency and reduces freshwater withdrawal and groundwater depletion.</p>
+      </div>
+      <div class="card sdg s2">
+        <h3>SDG 2 · Zero Hunger</h3>
+        <p><b>Target 2.4.</b> Precise watering supports resilient, more productive farming, with more stable yields and farmer incomes.</p>
+      </div>
+      <div class="card sdg s13">
+        <h3>SDG 13 · Climate Action</h3>
+        <p>Lower pumping energy means fewer emissions, and efficient water use helps farms adapt to droughts and erratic rainfall.</p>
+      </div>
+    </div>
+    <p style="margin-top:20px"><b>Why SDG 6 is strongest:</b> irrigation is the biggest single use of freshwater, so improving how efficiently farms use it goes straight to the core of SDG 6. Food security and climate benefits follow from saving water first.</p>
+  </div>
+</section>
+
+<section id="impact" style="padding-top:0">
+  <div class="wrap">
+    <h2>Impact detective: good, bad and surprising</h2>
+    <div class="cols">
+      <div class="card pos">
+        <h3>🟢 Positive</h3>
+        <ul>
+          <li>Cuts irrigation water use by watering only when soil moisture is low. Studies typically report roughly 30–50% savings versus flood irrigation.</li>
+          <li>Gives better, more stable yields and lower electricity or diesel bills, which raises farm income.</li>
+        </ul>
+      </div>
+      <div class="card neg">
+        <h3>🔴 Negative</h3>
+        <ul>
+          <li>Sensors, batteries and controllers create e-waste, and the upfront cost is high for small and marginal farmers.</li>
+          <li>Needs power, connectivity and technical skills, which can widen the gap between well-off and poorer farmers.</li>
+        </ul>
+      </div>
+      <div class="card unx">
+        <h3>🟡 Unexpected</h3>
+        <ul>
+          <li><b>Rebound effect:</b> cheaper, efficient irrigation may push farmers to irrigate more land or grow thirstier crops, so total water use may not fall.</li>
+          <li>Farm data (soil, crops, output) is collected by apps and companies, raising questions of ownership and privacy.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fix" style="padding-top:0">
+  <div class="wrap">
+    <h2>The fix: JalMitra</h2>
+    <p class="lead">A low-cost, solar-powered version of smart irrigation designed for small farms. Each feature answers one of the problems above.</p>
+    <ul class="fixes">
+      <li><span class="ic">☀️</span><strong>Solar-powered</strong><span>A solar panel runs the controller and pump, removing grid and diesel dependence.</span></li>
+      <li><span class="ic">📡</span><strong>Works without internet</strong><span>Rugged capacitive soil sensors (no corrosion, longer life) send data over low-power LoRa or SMS. No smartphone needed.</span></li>
+      <li><span class="ic">🗣️</span><strong>In your language</strong><span>Alerts and controls in Hindi or the local language, by voice or SMS.</span></li>
+      <li><span class="ic">♻️</span><strong>Repairable and recyclable</strong><span>Modular sensor nodes with a take-back scheme through local cooperatives, to cut e-waste.</span></li>
+      <li><span class="ic">🪣</span><strong>Village water budget</strong><span>A per-plot daily water cap, set by the village, stops the rebound effect so saved water stays in the aquifer.</span></li>
+      <li><span class="ic">🔒</span><strong>Farmer-owned data</strong><span>Data is stored locally, so it stays with the farmer.</span></li>
+    </ul>
+    <p style="margin-top:20px"><b>Sustainability gains:</b> solar cuts emissions and running costs (SDG 13, SDG 7); precise watering protects groundwater (SDG 6); low cost and offline, local-language access include small farmers (SDG 2, SDG 10); recyclable modules reduce e-waste (SDG 12).</p>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap">
+    <h2>How it works, in simple words</h2>
+    <p>Most farmers flood their fields or follow a fixed timetable, so a lot of water is wasted. JalMitra first checks how wet the soil is, then waters only when the crop needs it.</p>
+    <ol class="steps">
+      <li><h3>Sense</h3>A sensor in the soil measures moisture.</li>
+      <li><h3>Compare</h3>A small controller compares the reading with what the crop needs.</li>
+      <li><h3>Water</h3>If the soil is dry, it opens the drip valve or pump, and shuts it when enough water has been given.</li>
+      <li><h3>Tell</h3>The farmer gets an SMS or voice update in their own language.</li>
+    </ol>
+    <p><b>What we add:</b> normal smart irrigation is costly and needs grid power and internet, so small farmers rarely use it. JalMitra runs on solar, works over SMS, uses repairable and recyclable parts, and follows a village water budget.</p>
+  </div>
+</section>
+
+<section id="verdict" style="padding-top:0">
+  <div class="wrap">
+    <div class="verdict">
+      <h2>Our verdict</h2>
+      <p>“Our technology contributes to saving freshwater and improving food security (SDG 6 and SDG 2), but its sustainability challenge is high upfront cost, e-waste and the risk that efficiency leads to more total water use. We propose JalMitra, a low-cost, solar-powered, recyclable smart irrigation system with village-level water budgets.”</p>
+    </div>
+  </div>
+</section>
+
+<section id="team" style="padding-top:0">
+  <div class="wrap">
+    <h2>Team AgriSync</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Member</th><th>Roll no.</th><th>Contribution</th></tr></thead>
+      <tbody>
+        <tr><td><b>Ronit Sharma</b><br>Team head</td><td>S26CSEU3557</td><td>Led the team and chose the technology and topic. Mapped the SDGs and picked the strongest connection. Designed the JalMitra solution. Compiled and finalised the canvas.</td></tr>
+        <tr><td><b>Aarav Rathore</b></td><td>S26CSEU3587</td><td>Researched the technology snapshot: the problem, users and affected groups. Worked on the Impact Detective (positive, negative and unexpected impacts).</td></tr>
+        <tr><td><b>Preetam Kumar Bahera</b></td><td>S26CSEU3559</td><td>Worked on the sustainability improvements of the solution and the one-line verdict. Checked facts and figures, and did the final review and formatting.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">JalMitra – Solar-Powered Smart Irrigation for Small Farms. SDG–Technology Mapping Canvas by Team AgriSync.</div>
+</footer>
+
+<script>
+(function(){
+  var m=document.getElementById('m'),mv=document.getElementById('mv'),
+      wet=document.getElementById('wet'),plant=document.getElementById('plant'),
+      valve=document.getElementById('valve'),sms=document.getElementById('sms'),
+      field=document.getElementById('field'),T=35;
+  function update(){
+    var v=+m.value;
+    mv.textContent=v+'%';
+    wet.style.height=(v*0.5)+'%';
+    var dry=v<T;
+    field.classList.toggle('on',dry);
+    valve.textContent=dry?'Valve open':'Valve closed';
+    plant.textContent=v<15?'🥀':(dry?'🌿':'🌱');
+    plant.style.filter=v<15?'grayscale(.4)':'none';
+    sms.innerHTML=dry
+      ? '<b>SMS to farmer:</b> Plot 3 is dry ('+v+'%). Drip watering has started and will stop when the soil is ready.'
+      : '<b>SMS to farmer:</b> Plot 3 is fine ('+v+'%). No watering needed, so no water is wasted.';
+  }
+  m.addEventListener('input',update);
+  update();
+})();
+</script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},cap=$('cap'),enf=$('enf'),run=$('run'),t=null;
+  function draw(m,u,h){
+    $('mb').style.width=m+'%';$('mt').textContent=Math.round(m)+'%';
+    var c=+cap.value;$('ub').style.width=Math.min(100,u/c*100)+'%';
+    $('ut').textContent=u+' L of '+c+' L';$('hr').textContent='Hour '+h+' of 24';
+  }
+  function log(s){var p=document.createElement('div');p.textContent=s;$('lg').prepend(p)}
+  function reset(){clearInterval(t);t=null;run.disabled=false;$('lg').textContent='';draw(55,0,0)}
+  cap.addEventListener('input',function(){$('capv').textContent=cap.value+' L';if(!t)draw(55,0,0)});
+  run.addEventListener('click',function(){
+    reset();run.disabled=true;
+    var m=55,u=0,h=0,blocked=0,min=m;
+    t=setInterval(function(){
+      h++;m=Math.max(0,m-((h>=11&&h<=15)?7:4));
+      if(m<35){
+        if(enf.checked&&u+10>+cap.value){blocked++;log('Hour '+h+': soil dry ('+Math.round(m)+'%), cap reached, valve stays closed.')}
+        else{u+=10;m=Math.min(100,m+12);log('Hour '+h+': soil dry, valve opened, +10 L.')}
+      }
+      min=Math.min(min,m);draw(m,u,h);
+      if(h>=24){clearInterval(t);t=null;run.disabled=false;
+        log('Day complete: '+u+' L used, driest point '+Math.round(min)+'%, '+blocked+' waterings blocked by the cap.')}
+    },300);
+  });
+  $('rst').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>
